@@ -465,7 +465,13 @@ async def test_send_transient_error_response(mocker, task_payload, caplog):
     )
 
     manager.send_transient_error_response(
-        task, ClientError('Service unavailable', status_code=503),
+        task,
+        ClientError(
+            'Service unavailable',
+            status_code=503,
+            error_code='SYS_001',
+            errors=['Customer data'],
+        ),
     )
     await asyncio.sleep(.01)
 
@@ -475,8 +481,35 @@ async def test_send_transient_error_response(mocker, task_payload, caplog):
     assert response.output.countdown == 42
     assert manager.running_tasks == 0
     assert 'rescheduling in 42s' in caplog.text
-    assert '(status_code: 503)' in caplog.text
+    assert '(status_code: 503, error_code: SYS_001)' in caplog.text
     assert 'Service unavailable' not in caplog.text
+    assert 'Customer data' not in caplog.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('configured', (0, 10, 29))
+async def test_send_transient_error_response_logs_sent_countdown(
+    mocker, task_payload, caplog, configured,
+):
+    config = ConfigHelper()
+    config.env['background_transient_error_reschedule_countdown'] = configured
+    mocked_put = mocker.AsyncMock()
+    manager = BackgroundTasksManager(config, None, mocked_put)
+    manager.running_tasks = 1
+
+    task = Task(
+        **task_payload(
+            TaskCategory.BACKGROUND, EventType.ASSET_CHANGE_REQUEST_PROCESSING, 'PR-000',
+        ),
+    )
+
+    manager.send_transient_error_response(task, ClientError(status_code=None))
+    await asyncio.sleep(.01)
+
+    response = mocked_put.await_args.args[0]
+    assert response.output.countdown == 30
+    assert 'rescheduling in 30s' in caplog.text
+    assert '(status_code: None, error_code: None)' in caplog.text
 
 
 @pytest.mark.asyncio

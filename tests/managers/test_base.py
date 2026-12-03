@@ -362,10 +362,12 @@ async def test_get_installation(
     ('status_code', 'expected'),
     (
         (None, True),
-        (500, True),
         (502, True),
         (503, True),
         (504, True),
+        (500, False),
+        (501, False),
+        (505, False),
         (400, False),
         (401, False),
         (404, False),
@@ -379,7 +381,7 @@ def test_is_transient_api_error(status_code, expected):
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ('status_code', 'transient'),
-    ((503, True), (None, True), (404, False)),
+    ((503, True), (None, True), (500, False), (404, False)),
 )
 async def test_submit_client_error_dispatch(
     mocker, extension_cls, task_payload, status_code, transient,

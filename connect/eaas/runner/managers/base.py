@@ -36,6 +36,9 @@ from connect.eaas.core.enums import (
 from connect.eaas.runner.config import (
     ConfigHelper,
 )
+from connect.eaas.runner.constants import (
+    TRANSIENT_API_ERROR_STATUS_CODES,
+)
 from connect.eaas.runner.handlers.events import (
     EventsApp,
 )
@@ -158,9 +161,14 @@ class TasksManagerBase(ABC):
     def is_transient_api_error(error: ClientError) -> bool:
         """
         Returns True if the error means the Connect API is temporarily
-        unavailable: a 5xx response or a transport error (no status code).
+        unavailable: a 502, 503 or 504 response or a transport error
+        (no status code). Other 5xx responses keep the RETRY path, whose
+        bounded retry count lets a persistent failure reach a final state.
         """
-        return error.status_code is None or error.status_code >= 500
+        return (
+            error.status_code is None
+            or error.status_code in TRANSIENT_API_ERROR_STATUS_CODES
+        )
 
     def send_transient_error_response(self, data, e):
         """

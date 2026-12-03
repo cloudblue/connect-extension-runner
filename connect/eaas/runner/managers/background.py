@@ -48,14 +48,17 @@ class BackgroundTasksManager(TasksManagerBase):
         so a Connect outage longer than the backend retry window does not
         leave the object without an active task.
         """
-        countdown = self.config.get_transient_error_reschedule_countdown()
+        response = BackgroundResponse.reschedule(
+            countdown=self.config.get_transient_error_reschedule_countdown(),
+        )
+        # Log the countdown of the response: BackgroundResponse raises values below 30.
         logger.warning(
             f'Connect API unavailable for task {data.options.task_id}, '
-            f'rescheduling in {countdown}s '
-            f'(status_code: {output.status_code})',
+            f'rescheduling in {response.countdown}s '
+            f'(status_code: {output.status_code}, error_code: {output.error_code})',
         )
         future = asyncio.Future()
-        future.set_result(BackgroundResponse.reschedule(countdown=countdown))
+        future.set_result(response)
         # Same fire-and-forget pattern as send_skip_response: the future is already resolved.
         asyncio.create_task(self.enqueue_result(data, future))  # NOSONAR
 
