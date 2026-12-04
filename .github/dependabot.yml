@@ -8,6 +8,20 @@ updates:
       default-days: 7
     # Room for the major updates that come as their own pull requests, next to the monthly group.
     open-pull-requests-limit: 5
+    # Capped on purpose in pyproject.toml. A pull request that can't merge keeps its slot
+    # under the limit, so these would crowd out the monthly group. Drop each entry with its cap.
+    ignore:
+      # 16 fails 45 tests.
+      - dependency-name: "websockets"
+        versions: [">=14"]
+      # 1.x fails 6 tests.
+      - dependency-name: "pytest-asyncio"
+        versions: [">=0.21"]
+      # pydantic 2 and connect-eaas-core 38 move together, see the tripwire in pyproject.toml.
+      - dependency-name: "pydantic"
+        versions: [">=2"]
+      - dependency-name: "connect-eaas-core"
+        versions: [">=38"]
     groups:
       python-dependencies:
         applies-to: version-updates
