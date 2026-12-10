@@ -56,7 +56,7 @@ optional = true
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.3"
-pytest-cov = "^4.0.0"
+pytest-cov = ">=4,<8"
 pytest-mock = "^3.3.1"
 pytest-randomly = "^3.12.0"
 coverage = {extras = ["toml"], version = "^7"}
