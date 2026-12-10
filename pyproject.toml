@@ -72,7 +72,7 @@ pytest-httpx = ">=0.20,<0.30"
 responses = ">=0.23,<0.27"
 freezegun = "^1.5.1"
 flaky = "^3.8"
-flake8-isort = "^6.0.0"
+flake8-isort = ">=6,<8"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
