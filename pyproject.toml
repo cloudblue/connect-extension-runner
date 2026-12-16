@@ -47,7 +47,7 @@ pyfiglet = "^1.0.2"
 devtools = ">=0.12.2,<0.14.0"
 watchfiles = "^1.0.5"
 openpyxl = ">=3.0.0,<4"
-lxml = "^5.4.0"
+lxml = ">=5.4,<7.0"
 uvloop = ">=0.21,<0.24"
 python-socks = {extras = ["asyncio"], version = "^2.5.1"}
 
