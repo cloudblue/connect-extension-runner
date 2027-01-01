@@ -49,7 +49,7 @@ watchfiles = "^1.0.5"
 openpyxl = ">=3.0.0,<4"
 lxml = ">=5.4,<7.0"
 uvloop = ">=0.21,<0.24"
-python-socks = {extras = ["asyncio"], version = "^2.5.1"}
+python-socks = {extras = ["asyncio"], version = ">=2.5.1,<4.0.0"}
 
 [tool.poetry.group.test]
 optional = true
